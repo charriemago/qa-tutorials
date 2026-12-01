@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Tutorials Pilipinas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, friendly Taglish teacher, malinaw at praktikal
+   IDEA a test runner: every lesson is a test case that turns from pending to passed
+   PICTURE a large test-suite console on the home page, ticks running green with one caught bug
+   COLOUR deep green #00463c ground, white, lime-white #e6f5c8 pass, coral #ff6f59 for bugs
+   TYPE Inter Tight 700 display + Inter text, JetBrains Mono for code
+   LAYOUT laptop: title across top, console wide beneath, modules in 2x2; phone: stacked, console first screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1412);--ink:light-dark(#0e1a17,#e8efec);--mut:light-dark(#4a5a55,#9fb0aa);--line:light-dark(#dde5e2,#22302c);--soft:light-dark(#f2f7f4,#121e1b);--deep:#00463c;--lime:#e6f5c8;--pass:light-dark(#0a7a4f,#7fdca8);--coral:#ff6f59;--codebg:#0c1f1b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere}
+:not(pre)>code{background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header.top{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px);max-width:none}
+.brand{font:800 19px "Inter Tight",sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--lime);display:grid;place-items:center;color:var(--deep);font-style:normal;font-size:16px}
+nav.mods{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.mods a{text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;color:#d7eee5;min-height:44px;display:flex;align-items:center}
+nav.mods a:hover,nav.mods a.on{background:#0b5c4f;color:#fff}
+.hero{background:var(--deep);color:#fff;padding-bottom:0}
+.hero h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px;max-width:16ch;color:#fff}
+.hero p{max-width:60ch;color:#cfe6dd;margin:0 0 22px;font-size:17px}
+.herogrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:end}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:clamp(28px,4vw,56px)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;border:0;text-decoration:none;font-weight:600}
+.btn.p{background:var(--lime);color:var(--deep)}
+.btn.g{background:transparent;color:#fff;border:1px solid #2f7a6c}
+.btn.p:hover{background:#fff}
+.console{background:#06221d;border:1px solid #1d5a4e;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -1px 0 #2a7565 inset;font:14px/1.5 "JetBrains Mono",monospace;color:#cfe6dd;overflow:hidden}
+.console .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid #15453c;color:#8fb8ab;font-size:13px}
+.console .bar b{width:11px;height:11px;border-radius:50%;background:#1d5a4e}
+.console .bar span{margin-left:8px}
+.console ul{list-style:none;margin:0;padding:14px 16px 6px}
+.console li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:5px 0;opacity:.35;transition:opacity .3s}
+.console li.run{opacity:1}
+.console li .s{font-weight:700}
+.console li.ok .s{color:#7fdca8}
+.console li.bad .s{color:var(--coral)}
+.console li .t{color:#e6f5c8}
+.console li em{font-style:normal;color:#6f978b;white-space:nowrap}
+.console .bug{margin:4px 16px 0 46px;padding:8px 10px;border-left:3px solid var(--coral);background:#2a1712;color:#ffc9bf;font-size:13px;display:none}
+.console .bug.show{display:block}
+.console .sum{padding:12px 16px 16px;border-top:1px solid #15453c;margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.console .sum b{color:#7fdca8}.console .sum i{font-style:normal;color:var(--coral)}
+.modgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--bg)}
+.mod h2{font-size:26px;margin:0 0 4px}
+.mod p.d{color:var(--mut);margin:0 0 14px}
+.mod ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.mod li a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;min-height:44px}
+.mod li a:hover .lt{text-decoration:underline}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
+.done .chk{background:var(--pass);border-color:var(--pass);color:var(--bg)}
+.mn{font-size:13px;color:var(--mut);white-space:nowrap}
+.meter{height:8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:0 0 16px}
+.meter span{display:block;height:100%;background:var(--pass);transition:width .4s}
+.secthead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.secthead h2{font-size:clamp(28px,3.4vw,38px);margin:0}
+.secthead p{margin:0;color:var(--mut);max-width:52ch}
+.roadmap{background:var(--soft);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s;position:relative}
+.steps div{padding:18px 18px 4px 0;border-top:4px solid var(--deep);position:relative}
+:root[data-theme=dark] .steps div{border-color:#2f8f7c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps div{border-color:#2f8f7c}}
+.steps div::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--lime);border:4px solid var(--deep)}
+.steps h3{margin:6px 0 6px;font-size:19px}
+.steps p{margin:0;color:var(--mut);font-size:15px}
+.lesson{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding-right:6px}
+.side h4{font:600 13px Inter,sans-serif;color:var(--mut);margin:18px 0 6px}
+.side a{display:flex;gap:9px;align-items:center;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14.5px;min-height:40px}
+.side a:hover{background:var(--soft)}
+.side a.cur{background:var(--deep);color:#fff}
+.side a .chk{width:18px;height:18px;flex:none;font-size:11px}
+.side a.cur .chk{border-color:#5aa392}
+article{max-width:760px}
+article .crumb{color:var(--mut);font-size:14px;margin:0 0 8px}
+article h1{font-size:clamp(32px,4.2vw,46px);margin:0 0 14px}
+article .lead{font-size:18px;color:var(--mut);margin:0 0 26px}
+article h2{font-size:25px;margin:38px 0 10px}
+article h3{font-size:19px;margin:26px 0 8px}
+article ul,article ol{padding-left:22px}
+article li{margin:5px 0}
+.note{border-left:4px solid var(--pass);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:20px 0}
+.note.warn{border-color:var(--coral)}
+.note b:first-child{display:block;margin-bottom:2px}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+.code{position:relative;margin:16px 0}
+.code pre{background:var(--codebg);color:#d6eee5;padding:18px;border-radius:10px;margin:0;font:14px/1.55 "JetBrains Mono",monospace}
+.code .cp{position:absolute;top:8px;right:8px;background:#1d4a41;color:#e6f5c8;border:0;border-radius:6px;padding:6px 10px;font-size:13px;min-height:32px}
+.k{color:#ffb4a6}.str{color:#bfe59a}.cm{color:#6f978b}
+details.qa{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0 16px}
+details.qa summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
+details.qa[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:18px;margin:30px 0;background:var(--soft)}
+.quiz h3{margin:0 0 10px}
+.quiz .opts{display:grid;gap:8px}
+.quiz button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:11px 14px;min-height:44px}
+.quiz button.r{border-color:var(--pass);background:color-mix(in srgb,var(--pass) 14%,var(--bg))}
+.quiz button.w{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--bg))}
+.quiz .fb{margin:10px 0 0;min-height:1.6em;font-weight:500}
+.foot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);margin-top:40px;padding-top:22px}
+.foot .btn{border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.foot .btn.mark{background:var(--deep);color:#fff;border-color:var(--deep)}
+.foot .btn.mark.is{background:var(--pass);border-color:var(--pass);color:var(--bg)}
+footer.site{background:var(--deep);color:#cfe6dd;font-size:14px}
+footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.side a.cur .lk{color:#cfe6dd}
+.lk{width:18px;height:18px;flex:none;color:var(--mut)}
+.mod li.locked a{color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;margin-left:8px;vertical-align:middle;font-family:Inter,sans-serif;letter-spacing:0}
+.tag.free{background:var(--lime);color:var(--deep)}
+.tag.pro{background:color-mix(in srgb,var(--coral) 18%,var(--bg));color:light-dark(#b3311d,#ffb4a6)}
+.lockbox{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,32px);background:var(--deep);color:#e6f5c8;margin:10px 0 0}
+.lockbox h2{color:#fff;margin:0 0 8px;font-size:26px}
+.lockbox p{margin:0 0 16px;color:#cfe6dd}
+.lockbox ul{margin:0 0 20px;padding-left:20px;color:#cfe6dd}
+.lockbox .btn.p{background:var(--lime);color:var(--deep)}
+.lockbox .soon{display:inline-block;padding:12px 16px;border-radius:10px;border:1px dashed #5aa392;color:#e6f5c8;font-weight:600}
+@media(max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.side:not(.open) .grp{display:none}.sidetoggle{display:flex!important}}
+.sidetoggle{display:none;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);font-weight:600;min-height:44px;padding:0}
+@media(max-width:820px){.herogrid{grid-template-columns:minmax(0,1fr)}.cta{margin-bottom:8px}.modgrid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}}
+@media(max-width:600px){nav.mods{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.mods a{flex:none}.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 6px}.console{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i>✓</i>QA Tutorials PH</a>
+  <nav class="mods" id="nav"></nav>
+</div></header>
+
+<main id="home-view">
+  <section class="band hero"><div class="wrap herogrid">
+    <div>
+      <h1>Matuto ng Software Testing, step by step</h1>
+      <p>Libreng Taglish tutorials para sa mga gustong maging Software QA Engineer. Mula sa basics ng testing, pagsulat ng test cases, hanggang automation at job interview. Walang kailangang IT background.</p>
+      <div class="cta"><a class="btn p" href="#intro-testing">Simulan ang Lesson 1</a><a class="btn g" href="#modules">Tingnan lahat ng lessons</a></div>
+    </div>
+    <div class="console" aria-label="Halimbawa ng test run">
+      <div class="bar"><b></b><b></b><b></b><span>login.spec — npx playwright test</span></div>
+      <ul id="runner">
+        <li><span class="s">✓</span><span class="t">dapat mag-login gamit ang tamang credentials</span><em>412ms</em></li>
+        <li><span class="s">✓</span><span class="t">dapat mag-error kapag mali ang password</span><em>288ms</em></li>
+        <li><span class="s">✓</span><span class="t">dapat naka-mask ang password field</span><em>95ms</em></li>
+        <li class="b"><span class="s">✗</span><span class="t">dapat ma-lock ang account after 5 failed attempts</span><em>1.2s</em></li>
+        <li><span class="s">✓</span><span class="t">dapat gumana ang "Forgot password" link</span><em>340ms</em></li>
+        <li><span class="s">✓</span><span class="t">dapat ma-logout at ma-clear ang session</span><em>210ms</em></li>
+      </ul>
+      <div class="bug" id="bug">Bug found: Expected "Account locked", pero naka-login pa rin sa 6th attempt. Severity: High</div>
+      <div class="sum"><span><b id="np">0</b> passed</span><span><i id="nf">0</i> failed</span><span>Ito ang trabaho ng QA: hanapin ang bug bago makita ng user.</span></div>
+    </div>
+  </div></section>
+
+  <section class="band" id="modules"><div class="wrap">
+    <div class="secthead"><h2>Libre ang Module 1, premium ang iba</h2><p>Sundan in order kung beginner ka. I-click ang "Markahan na tapos" sa dulo ng bawat lesson para ma-track ang progress mo dito sa browser.</p></div>
+    <div class="modgrid" id="modgrid"></div>
+  </div></section>
+
+  <section class="band roadmap"><div class="wrap">
+    <div class="secthead"><h2>Ang roadmap mo papuntang unang QA job</h2><p>Typical na path ng career shifters at fresh grads sa Pilipinas. Kaya ito sa 4 hanggang 6 na buwan ng consistent na pag-aaral.</p></div>
+    <div class="steps">
+      <div><h3>Basics ng testing</h3><p>SDLC, STLC, test levels at types, bug life cycle. Module 1.</p></div>
+      <div><h3>Manual testing skills</h3><p>Test cases, bug reports, test design techniques, Jira. Module 2.</p></div>
+      <div><h3>Automation at API</h3><p>Playwright o Selenium, Postman, konting JavaScript o Python, Git. Module 3.</p></div>
+      <div><h3>Portfolio at apply</h3><p>GitHub projects, ISTQB CTFL (optional), interview practice. Module 4.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<main id="lesson-view" class="band" hidden><div class="wrap lesson">
+  <aside class="side" id="side"></aside>
+  <article id="art"></article>
+</div></main>
+
+<footer class="site band"><div class="wrap"><span>QA Tutorials PH · Libreng learning resource para sa mga Pinoy na gustong pumasok sa software testing.</span><span>Para sa tanong o suggestion, i-message ang author.</span></div></footer>
+
+<!-- ===================== LESSON CONTENT ===================== -->
+<div id="lessons" hidden>
+
+<template data-id="intro-testing" data-m="fund" data-t="Ano ang Software Testing at QA?" data-min="8">
+<p class="lead">Bago tayo mag-test, intindihin muna natin kung bakit may QA sa isang software team at ano talaga ang ginagawa natin araw-araw.</p>
+<h2>Ang simpleng definition</h2>
+<p><b>Software testing</b> ay ang proseso ng pag-check kung ang isang application ay gumagana ayon sa <b>requirements</b>, at paghahanap ng <b>defects (bugs)</b> bago ito makarating sa end user.</p>
+<p>Isipin mo ang isang mobile banking app. Kapag nag-transfer ka ng ₱1,000, dapat ₱1,000 ang mababawas, hindi ₱10,000. Ang trabaho ng tester ay siguraduhin yan, at isipin pa ang mga sitwasyong hindi naisip ng developer: paano kung ₱0? Paano kung negative? Paano kung nawalan ng internet habang nagta-transfer?</p>
+<h2>QA vs QC vs Testing</h2>
+<p>Madalas pinagpapalit ang tatlong ito, pero magkakaiba sila:</p>
+<div class="tbl"><table>
+<tr><th>Term</th><th>Focus</th><th>Halimbawa</th></tr>
+<tr><td><b>Quality Assurance (QA)</b></td><td>Process. Pinipigilan ang bugs bago pa mangyari.</td><td>Pag-review ng requirements, pag-set ng testing standards, code review guidelines</td></tr>
+<tr><td><b>Quality Control (QC)</b></td><td>Product. Hinahanap ang bugs sa ginawang produkto.</td><td>Pag-execute ng test cases sa isang build</td></tr>
+<tr><td><b>Testing</b></td><td>Activity sa loob ng QC</td><td>Pag-click ng Login button gamit ang maling password</td></tr>
+</table></div>
+<p>Sa totoong buhay, ang job title na "QA Engineer" o "QA Tester" ay gumagawa ng tatlo.</p>
+<h2>Bakit importante ang testing?</h2>
+<ul>
+<li><b>Mas mura ayusin ang bug nang maaga.</b> Ang bug na nahuli sa requirements stage ay ilang beses na mas mura ayusin kaysa sa bug na nakita na ng customer sa production.</li>
+<li><b>Tiwala ng user.</b> Isang crash lang sa payment, pwede nang mag-uninstall ang user.</li>
+<li><b>Pera at compliance.</b> Lalo na sa banking, lending at fintech, ang maling computation ng interest o balance ay may legal at financial na epekto.</li>
+</ul>
+<h2>Ang 7 Testing Principles (ISTQB)</h2>
+<ol>
+<li><b>Testing shows the presence of defects.</b> Kaya nating patunayan na may bug, pero hindi na wala nang bug.</li>
+<li><b>Exhaustive testing is impossible.</b> Hindi kayang i-test lahat ng combination, kaya kailangan ng prioritization.</li>
+<li><b>Early testing saves time and money.</b> Mag-test agad, kahit sa requirements pa lang.</li>
+<li><b>Defects cluster together.</b> Kadalasan, iilang modules lang ang may pinakamaraming bugs.</li>
+<li><b>Tests wear out (pesticide paradox).</b> Kung paulit-ulit ang parehong tests, hindi na sila makakahanap ng bagong bugs. I-update sila.</li>
+<li><b>Testing is context dependent.</b> Iba ang testing ng banking app sa testing ng mobile game.</li>
+<li><b>Absence-of-defects fallacy.</b> Walang bug pero mali ang ginawa? Fail pa rin yan para sa user.</li>
+</ol>
+<div class="note"><b>Tandaan</b>Ang mindset ng magaling na tester: "Paano kaya ito masisira?" Hindi lang "Gumagana ba ito?"</div>
+<div class="quiz" data-a="1"><h3>Quick check</h3><p>Alin ang mas naka-focus sa <b>process</b> para maiwasan ang bugs?</p><div class="opts"><button>Quality Control</button><button>Quality Assurance</button><button>Regression testing</button></div><p class="fb"></p></div>
+</template>
+
+<template data-id="sdlc-stlc" data-m="fund" data-t="SDLC at STLC" data-min="10">
+<p class="lead">Para malaman kung saan pumapasok ang QA, kailangan mong maintindihan ang buong buhay ng isang software project.</p>
+<h2>SDLC: Software Development Life Cycle</h2>
+<p>Ito ang mga phase na dinadaanan ng software mula idea hanggang release:</p>
+<ol>
+<li><b>Requirements gathering</b> — ano ang kailangan ng business at user?</li>
+<li><b>Design</b> — paano ito gagawin (architecture, UI design)?</li>
+<li><b>Development</b> — sinusulat ng developers ang code.</li>
+<li><b>Testing</b> — vine-verify ng QA kung tama at walang critical bugs.</li>
+<li><b>Deployment</b> — nire-release sa production.</li>
+<li><b>Maintenance</b> — bug fixes at enhancements pagkatapos ng release.</li>
+</ol>
+<h2>Waterfall vs Agile</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Waterfall</th><th>Agile (Scrum)</th></tr>
+<tr><td>Daloy</td><td>Sunod-sunod, isang beses lang bawat phase</td><td>Paulit-ulit sa maiikling sprint (1 hanggang 4 na linggo)</td></tr>
+<tr><td>Kailan nagte-test</td><td>Sa dulo, pagkatapos ng development</td><td>Tuloy-tuloy, sa loob ng bawat sprint</td></tr>
+<tr><td>Papel ng QA</td><td>Hiwalay na team, tumatanggap ng tapos na build</td><td>Kasama sa team mula planning hanggang demo</td></tr>
+</table></div>
+<p>Karamihan ng kumpanya ngayon sa Pilipinas, lalo na sa tech at fintech, ay gumagamit ng <b>Agile/Scrum</b>. Kaya masanay ka sa terms na <i>sprint, user story, backlog, stand-up, retrospective</i>.</p>
+<h2>STLC: Software Testing Life Cycle</h2>
+<p>Ito naman ang mga phase sa loob mismo ng testing:</p>
+<div class="tbl"><table>
+<tr><th>Phase</th><th>Ginagawa ng QA</th><th>Output</th></tr>
+<tr><td>1. Requirement Analysis</td><td>Basahin ang requirements, magtanong kung may malabo</td><td>List ng questions, testable requirements</td></tr>
+<tr><td>2. Test Planning</td><td>Scope, approach, schedule, resources, risks</td><td>Test Plan</td></tr>
+<tr><td>3. Test Case Design</td><td>Isulat ang test cases at test data</td><td>Test cases, test data</td></tr>
+<tr><td>4. Environment Setup</td><td>Ihanda ang test server, accounts, devices</td><td>Ready na test environment</td></tr>
+<tr><td>5. Test Execution</td><td>I-run ang tests, i-log ang bugs</td><td>Test results, bug reports</td></tr>
+<tr><td>6. Test Closure</td><td>Summary ng results, lessons learned</td><td>Test Summary Report</td></tr>
+</table></div>
+<div class="note"><b>Pro tip</b>Sa interview, madalas itanong: "Ano ang difference ng SDLC at STLC?" Sagot: Ang SDLC ay buong development process; ang STLC ay ang testing process na nasa loob nito.</div>
+<div class="quiz" data-a="2"><h3>Quick check</h3><p>Saang STLC phase ginagawa ang Test Summary Report?</p><div class="opts"><button>Test Planning</button><button>Test Execution</button><button>Test Closure</button></div><p class="fb"></p></div>
+</template>
+
+<template data-id="levels-types" data-m="fund" data-t="Test Levels at Test Types" data-min="12">
+<p class="lead">Hindi iisang klase lang ang testing. May iba't ibang level (gaano kalaki ang tine-test) at type (ano ang chine-check).</p>
+<h2>Ang 4 na Test Levels</h2>
+<div class="tbl"><table>
+<tr><th>Level</th><th>Ano ang tine-test</th><th>Sino kadalasan</th></tr>
+<tr><td><b>Unit</b></td><td>Isang function o method lang</td><td>Developer</td></tr>
+<tr><td><b>Integration</b></td><td>Pagkakakonekta ng dalawa o higit pang modules (hal. app at payment gateway)</td><td>Developer / QA</td></tr>
+<tr><td><b>System</b></td><td>Buong application, end to end</td><td>QA</td></tr>
+<tr><td><b>Acceptance (UAT)</b></td><td>Pasado ba sa business needs?</td><td>Business users / client</td></tr>
+</table></div>
+<h2>Functional vs Non-functional</h2>
+<p><b>Functional testing</b> = <i>ano</i> ang ginagawa ng system. Tama ba ang output sa bawat input?</p>
+<p><b>Non-functional testing</b> = <i>gaano kahusay</i> ito ginagawa. Kasama dito ang:</p>
+<ul>
+<li><b>Performance</b> — mabilis ba? Kaya ba ang 1,000 sabay-sabay na users?</li>
+<li><b>Security</b> — protektado ba ang data? Hindi ba ma-access ng iba ang account mo?</li>
+<li><b>Usability</b> — madali bang gamitin?</li>
+<li><b>Compatibility</b> — gumagana ba sa Chrome, Safari, Android, iOS?</li>
+</ul>
+<h2>Common Test Types na dapat mong kabisaduhin</h2>
+<div class="tbl"><table>
+<tr><th>Type</th><th>Kahulugan</th><th>Kailan</th></tr>
+<tr><td><b>Smoke testing</b></td><td>Mabilis na check kung buhay ang pinaka-basic na features</td><td>Pagkatanggap ng bagong build</td></tr>
+<tr><td><b>Sanity testing</b></td><td>Focused check sa specific na fix o change</td><td>Pagkatapos ng bug fix</td></tr>
+<tr><td><b>Regression testing</b></td><td>Siguraduhing hindi nasira ang dating gumagana dahil sa bagong change</td><td>Bago mag-release, pagkatapos ng changes</td></tr>
+<tr><td><b>Retesting</b></td><td>I-test ulit ang mismong bug na inayos</td><td>Kapag "Fixed" na ang bug</td></tr>
+<tr><td><b>Exploratory</b></td><td>Testing nang walang script, gamit ang experience at curiosity</td><td>Bagong feature, limited time</td></tr>
+</table></div>
+<h2>Black box, White box, Grey box</h2>
+<ul>
+<li><b>Black box</b> — hindi mo nakikita ang code; input at output lang. Ito ang karamihan ng manual QA work.</li>
+<li><b>White box</b> — alam mo ang code at tine-test mo ang logic sa loob.</li>
+<li><b>Grey box</b> — may konting alam sa loob (hal. database tables, API), pero nagte-test pa rin mula sa labas.</li>
+</ul>
+<div class="note warn"><b>Madalas malito</b>Ang <b>retesting</b> ay para sa mismong bug na na-fix. Ang <b>regression</b> ay para sa ibang features na baka naapektuhan ng fix.</div>
+<div class="quiz" data-a="0"><h3>Quick check</h3><p>Bagong build ang dumating. Ano ang unang gagawin para malaman kung pwede nang i-test nang detalyado?</p><div class="opts"><button>Smoke testing</button><button>UAT</button><button>Performance testing</button></div><p class="fb"></p></div>
+</template>
+
+<template data-id="bug-lifecycle" data-m="fund" data-t="Bug Life Cycle, Severity at Priority" data-min="9">
+<p class="lead">Kapag nakakita ka ng bug, hindi lang basta sasabihin sa developer. May proseso at status na dinadaanan ito.</p>
+<h2>Ang mga status ng bug</h2>
+<ol>
+<li><b>New</b> — kaka-log lang ng QA.</li>
+<li><b>Assigned</b> — na-assign na sa developer.</li>
+<li><b>Open / In Progress</b> — inaayos na.</li>
+<li><b>Fixed</b> — sabi ng dev, ayos na.</li>
+<li><b>Ready for Retest</b> — nasa test environment na ang fix.</li>
+<li><b>Verified</b> — na-retest ng QA at pasado.</li>
+<li><b>Closed</b> — tapos na.</li>
+</ol>
+<p>Iba pang posibleng status: <b>Reopened</b> (bumalik ang bug), <b>Rejected</b> (hindi raw bug), <b>Duplicate</b> (na-report na), <b>Deferred</b> (aayusin sa susunod na release).</p>
+<h2>Severity vs Priority</h2>
+<p><b>Severity</b> = gaano kalala ang epekto sa system. Kadalasan QA ang nagse-set.<br><b>Priority</b> = gaano kabilis dapat ayusin. Kadalasan Product Owner o lead ang nagde-decide.</p>
+<div class="tbl"><table>
+<tr><th>Combo</th><th>Halimbawa</th></tr>
+<tr><td>High severity, High priority</td><td>Nag-crash ang app tuwing magbabayad ng loan</td></tr>
+<tr><td>High severity, Low priority</td><td>Nag-crash sa isang lumang Android version na halos walang gumagamit</td></tr>
+<tr><td>Low severity, High priority</td><td>Mali ang spelling ng company name sa homepage</td></tr>
+<tr><td>Low severity, Low priority</td><td>Medyo hindi pantay ang padding ng isang button sa settings</td></tr>
+</table></div>
+<div class="note"><b>Interview favorite</b>"Magbigay ng halimbawa ng low severity pero high priority na bug." Ang logo o pangalan ng kumpanya na mali ang spelling ay classic na sagot.</div>
+<div class="quiz" data-a="1"><h3>Quick check</h3><p>Na-retest mo ang fix at lumabas pa rin ang bug. Anong status ang ilalagay mo?</p><div class="opts"><button>Closed</button><button>Reopened</button><button>Deferred</button></div><p class="fb"></p></div>
+</template>
+
+<template data-id="test-cases" data-m="man" data-t="Paano Sumulat ng Test Case" data-min="12" data-lock="1">
+<p class="lead">Ang test case ang pinaka-basic na output ng isang manual tester. Dito makikita kung malinaw kang mag-isip.</p>
+</template>
+
+<template data-id="test-design" data-m="man" data-t="Test Design Techniques" data-min="12" data-lock="1">
+<p class="lead">Hindi kayang i-test lahat ng posibleng input. Ang mga technique na ito ang tutulong sa'yo pumili ng pinaka-matalinong test data.</p>
+</template>
+
+<template data-id="bug-report" data-m="man" data-t="Paano Sumulat ng Malinaw na Bug Report" data-min="10" data-lock="1">
+<p class="lead">Ang bug report na hindi ma-reproduce ng developer ay parang walang report. Ito ang template na magpapabilis ng fix.</p>
+</template>
+
+<template data-id="test-plan" data-m="man" data-t="Test Plan at Exploratory Testing" data-min="9" data-lock="1">
+<p class="lead">Ang test plan ang mapa ng buong testing effort. Ang exploratory testing naman ang paraan para mahanap ang bugs na hindi naisip ng kahit anong script.</p>
+</template>
+
+<template data-id="when-automate" data-m="auto" data-t="Kailan Dapat Mag-automate?" data-min="8" data-lock="1">
+<p class="lead">Ang automation ay hindi kapalit ng manual testing. Kasangkapan ito para sa mga paulit-ulit na trabaho.</p>
+</template>
+
+<template data-id="playwright" data-m="auto" data-t="Unang Automated Test gamit ang Playwright" data-min="15" data-lock="1">
+<p class="lead">Gagawa tayo ng totoong automated UI test. Kailangan mo lang ng Node.js at VS Code.</p>
+</template>
+
+<template data-id="api-testing" data-m="auto" data-t="API Testing gamit ang Postman" data-min="12" data-lock="1">
+<p class="lead">Ang API ang "waiter" sa pagitan ng app at server. Mas mabilis at mas stable itong i-test kaysa sa UI.</p>
+</template>
+
+<template data-id="git-ci" data-m="auto" data-t="Git at CI/CD para sa QA" data-min="10" data-lock="1">
+<p class="lead">Ang automated tests mo ay code. Kailangan itong naka-version control at awtomatikong tumatakbo.</p>
+</template>
+
+<template data-id="roadmap" data-m="car" data-t="Paano Maging QA Engineer sa Pilipinas" data-min="9" data-lock="1">
+<p class="lead">Hindi mo kailangan ng Computer Science degree para pumasok sa QA. Ang kailangan: skills na kaya mong ipakita.</p>
+</template>
+
+<template data-id="interview" data-m="car" data-t="Common QA Interview Questions" data-min="14" data-lock="1">
+<p class="lead">Mga madalas itanong sa entry-level QA interview, kasama ang sample na sagot. I-click ang tanong para makita ang sagot. Gawin mong sarili ang sagot; huwag kabisaduhin word for word.</p>
+</template>
+
+<template data-id="tools" data-m="car" data-t="Mga Tools na Dapat Mong Kilala" data-min="7" data-lock="1">
+<p class="lead">Hindi mo kailangang gamayin lahat. Ito ang mga madalas makita sa job posts, naka-group ayon sa gamit.</p>
+</template>
+
+</div>
+
+<script>
+{
+const UNLOCK_URL=''; // ilagay dito ang link ng bayaran (Gumroad, Patreon, Teachable, etc.)
+const LOCK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Locked"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const MODS=[
+ {id:'fund',n:'Module 1',t:'QA Fundamentals',d:'Ang pundasyon: ano ang testing, paano umaandar ang projects, at ang mga terms na gagamitin mo araw-araw.'},
+ {id:'man',n:'Module 2',t:'Manual Testing',d:'Ang core skills ng tester: test cases, test design, bug reports at test planning.'},
+ {id:'auto',n:'Module 3',t:'Automation',d:'Unang hakbang sa automation: Playwright, API testing gamit ang Postman, Git at CI.'},
+ {id:'car',n:'Module 4',t:'Career at Interview',d:'Paano makakuha ng unang QA job: roadmap, portfolio, tools at interview prep.'}
+];
+const L=[...document.querySelectorAll('#lessons template')].map((t,i)=>({id:t.dataset.id,m:t.dataset.m,t:t.dataset.t,min:t.dataset.min,lock:t.dataset.lock==='1',i,tpl:t}));
+let done={};
+try{done=JSON.parse(localStorage.getItem('qa-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('qa-done',JSON.stringify(done))}catch(e){}};
+const $=s=>document.querySelector(s);
+
+$('#nav').innerHTML='<a href="#home" data-n="home">Home</a>'+MODS.map(m=>`<a href="#${L.find(l=>l.m===m.id).id}" data-n="${m.id}">${m.t}</a>`).join('');
+
+function renderHome(){
+  $('#modgrid').innerHTML=MODS.map(m=>{
+    const ls=L.filter(l=>l.m===m.id);const c=ls.filter(l=>done[l.id]).length;const lk=ls[0].lock;
+    return `<div class="mod"><h2>${m.t}<span class="tag ${lk?'pro':'free'}">${lk?'Premium':'Libre'}</span></h2><p class="d">${m.d}</p>
+    ${lk?'':`<div class="meter" title="${c} sa ${ls.length} tapos"><span style="width:${c/ls.length*100}%"></span></div>`}
+    <ol>${ls.map(l=>`<li class="${l.lock?'locked':done[l.id]?'done':''}"><a href="#${l.id}">${l.lock?LOCK:'<span class="chk">✓</span>'}<span class="lt">${l.i+1}. ${l.t}</span><span class="mn">${l.min} min</span></a></li>`).join('')}</ol></div>`}).join('');
+}
+
+function renderSide(cur){
+  $('#side').innerHTML=`<button class="sidetoggle" id="stog" aria-expanded="false">Lahat ng lessons <span>▾</span></button>`+MODS.map(m=>`<div class="grp"><h4>${m.n} · ${m.t}</h4>${L.filter(l=>l.m===m.id).map(l=>`<a href="#${l.id}" class="${l.id===cur?'cur':''} ${done[l.id]?'done':''}">${l.lock?LOCK:'<span class="chk">✓</span>'}${l.i+1}. ${l.t}</a>`).join('')}</div>`).join('');
+  $('#stog').onclick=()=>{const s=$('#side');s.classList.toggle('open');$('#stog').setAttribute('aria-expanded',s.classList.contains('open'))};
+}
+
+function renderLesson(l){
+  const m=MODS.find(x=>x.id===l.m);const prev=L[l.i-1],next=L[l.i+1];
+  const a=$('#art');
+  a.innerHTML=`<p class="crumb">${m.n} · ${m.t} · Lesson ${l.i+1} · ${l.min} min</p><h1>${l.t}</h1>`;
+  a.appendChild(l.tpl.content.cloneNode(true));
+  const f=document.createElement('div');f.className='foot';
+  f.innerHTML=`${prev?`<a class="btn" href="#${prev.id}">← ${prev.t}</a>`:'<span></span>'}<button class="btn mark ${done[l.id]?'is':''}" id="mk">${done[l.id]?'✓ Tapos na':'Markahan na tapos'}</button>${next?`<a class="btn" href="#${next.id}">${next.t} →</a>`:'<a class="btn" href="#home">Bumalik sa Home</a>'}`;
+  if(l.lock){
+    const ls=L.filter(x=>x.lock);
+    const box=document.createElement('div');box.className='lockbox';
+    box.innerHTML=`<h2>Premium lesson ito</h2><p>Libre ang buong Module 1. Para mabuksan ang lesson na ito at ang ${ls.length} premium lessons sa Manual Testing, Automation at Career, kailangan ng full course access.</p><ul>${MODS.filter(x=>x.id!=='fund').map(x=>`<li><b>${x.t}</b>: ${x.d}</li>`).join('')}</ul>${UNLOCK_URL?`<a class="btn p" href="${UNLOCK_URL}">I-unlock ang full course</a>`:'<span class="soon">Malapit nang mabuksan ang full course. Abangan!</span>'}`;
+    a.appendChild(box);
+    f.querySelector('#mk').remove();a.appendChild(f);
+    return;
+  }
+  a.appendChild(f);
+  $('#mk').onclick=()=>{done[l.id]=!done[l.id];save();renderLesson(l);renderSide(l.id)};
+  a.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='Copied!'}catch(e){b.textContent='Select at copy'}setTimeout(()=>b.textContent='Copy',1600)});
+  a.querySelectorAll('.quiz').forEach(q=>{const ans=+q.dataset.a;const bs=[...q.querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('r','w'));b.classList.add(i===ans?'r':'w');q.querySelector('.fb').textContent=i===ans?'Tama! Galing.':'Hindi pa. Basahin ulit ang section at subukan ulit.'})});
+}
+
+function route(){
+  const h=location.hash.slice(1);const l=L.find(x=>x.id===h);
+  $('#home-view').hidden=!!l;$('#lesson-view').hidden=!l;
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',l?a.dataset.n===l.m:a.dataset.n==='home'));
+  if(l){renderLesson(l);renderSide(l.id);window.scrollTo(0,0)}
+  else{renderHome();if(h&&h!=='home'){const t=document.getElementById(h);if(t)t.scrollIntoView()}else window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',route);route();
+
+// hero test runner animation
+const items=[...document.querySelectorAll('#runner li')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let np=0,nf=0;
+function step(i){
+  if(i>=items.length){$('#np').textContent=np;$('#nf').textContent=nf;return}
+  const li=items[i];li.classList.add('run',li.classList.contains('b')?'bad':'ok');
+  if(li.classList.contains('b')){nf++;$('#bug').classList.add('show')}else np++;
+  $('#np').textContent=np;$('#nf').textContent=nf;
+  reduce?step(i+1):setTimeout(()=>step(i+1),550);
+}
+setTimeout(()=>step(0),reduce?0:500);
+}
+</script>
+</body>
+</html>
